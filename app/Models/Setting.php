@@ -33,6 +33,15 @@ class Setting extends Model
         'chef_cab_name_rapporteur' => '',
         'chef_cab_name_rapporteur_adjoint' => '',
         'chef_cab_name_questeur' => '',
+        // Gestion des congés
+        // Types séparés par des virgules, ex: "Annuel,Maladie,Maternité"
+        'leave_types' => 'Annuel,Maladie',
+        // Nombre de jours annuel par défaut
+        'max_days_per_year' => '20',
+        // Si '1' alors les congés sont automatiquement approuvés
+        'auto_approve_leaves' => '0',
+        // Si '1' alors les pointages pendant un jour férié sont marqués 'ferie'
+        'mark_holidays_as_ferie' => '1',
     ];
 
     /**

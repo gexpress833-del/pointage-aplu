@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Holiday;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -69,6 +70,19 @@ class DatabaseSeeder extends Seeder
                     'role' => $user['role'],
                     'cabinet' => $user['cabinet'],
                 ]
+            );
+        }
+
+        // Exemples de jours fériés
+        $holidays = [
+            ['name' => 'Nouvel An', 'date' => date('2027-01-01')],
+            ['name' => 'Fête du Travail', 'date' => date('2027-05-01')],
+        ];
+
+        foreach ($holidays as $h) {
+            Holiday::updateOrCreate(
+                ['date' => $h['date']],
+                ['name' => $h['name'], 'description' => null]
             );
         }
     }

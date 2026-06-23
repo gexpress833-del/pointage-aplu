@@ -17,7 +17,19 @@ class AgentController extends Controller
         }
 
         foreach ($descriptor as $item) {
+            // Validation plus stricte : doit être numérique, fini, et dans une plage raisonnable
             if (! is_numeric($item) || ! is_finite((float) $item)) {
+                return null;
+            }
+            
+            // Les descripteurs faciaux sont généralement normalisés entre -1 et 1
+            $floatVal = (float) $item;
+            if ($floatVal < -2 || $floatVal > 2) {
+                return null;
+            }
+            
+            // Vérifier que ce n'est pas NaN
+            if (is_nan($floatVal)) {
                 return null;
             }
         }

@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Agent;
 use App\Models\Presence;
 use App\Models\Setting;
+use App\Models\Holiday;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -58,6 +59,11 @@ class PresenceController extends Controller
         $today = Carbon::today()->toDateString();
         $now = Carbon::now()->format('H:i:s');
 
+        // Si aujourd'hui est un jour férié et que la configuration le demande,
+        // autoriser tout de même le pointage mais marquer la présence comme 'ferie'.
+        $isHoliday = Holiday::whereDate('date', $today)->exists();
+        $markHolidays = Setting::get('mark_holidays_as_ferie', '1') === '1';
+
         $presence = Presence::where([
             'agent_id' => $agent->id,
             'date' => $today,
@@ -68,12 +74,16 @@ class PresenceController extends Controller
             // Le pointage suivant doit être traité comme une ARRIVÉE, pas un départ.
             if (! $presence->heure_arrivee) {
                 $presence->heure_arrivee = $now;
-                $sched = Setting::scheduleFor($agent);
-                try {
-                    $limit = Carbon::createFromFormat('H:i', $sched['heure_limite']);
-                    $presence->statut = Carbon::now()->greaterThan($limit) ? 'retard' : 'present';
-                } catch (\Throwable $e) {
-                    $presence->statut = 'present';
+                if ($isHoliday && $markHolidays) {
+                    $presence->statut = 'ferie';
+                } else {
+                    $sched = Setting::scheduleFor($agent);
+                    try {
+                        $limit = Carbon::createFromFormat('H:i', $sched['heure_limite']);
+                        $presence->statut = Carbon::now()->greaterThan($limit) ? 'retard' : 'present';
+                    } catch (\Throwable $e) {
+                        $presence->statut = 'present';
+                    }
                 }
                 $presence->save();
 
@@ -129,13 +139,17 @@ class PresenceController extends Controller
             'heure_arrivee' => $now,
         ]);
 
-        // Horaire effectif pour cet agent (cabinet-specific si défini)
-        $sched = Setting::scheduleFor($agent);
-        try {
-            $limit = Carbon::createFromFormat('H:i', $sched['heure_limite']);
-            $presence->statut = Carbon::now()->greaterThan($limit) ? 'retard' : 'present';
-        } catch (\Throwable $e) {
-            $presence->statut = 'present';
+        if ($isHoliday && $markHolidays) {
+            $presence->statut = 'ferie';
+        } else {
+            // Horaire effectif pour cet agent (cabinet-specific si défini)
+            $sched = Setting::scheduleFor($agent);
+            try {
+                $limit = Carbon::createFromFormat('H:i', $sched['heure_limite']);
+                $presence->statut = Carbon::now()->greaterThan($limit) ? 'retard' : 'present';
+            } catch (\Throwable $e) {
+                $presence->statut = 'present';
+            }
         }
         $presence->save();
 

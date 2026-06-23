@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Agent extends Model
 {
-    protected $fillable = ['nom', 'postnom', 'prenom', 'sexe', 'matricule', 'fonction', 'division', 'bureau', 'cabinet', 'photo', 'descriptor'];
+    protected $fillable = ['nom', 'postnom', 'prenom', 'sexe', 'matricule', 'fonction', 'division', 'bureau', 'cabinet', 'photo', 'descriptor', 'annual_leave_balance'];
 
     public const CABINETS = [
         'president' => "Cabinet de l'Hon. Président",
@@ -36,5 +36,10 @@ class Agent extends Model
     public function presences(): HasMany
     {
         return $this->hasMany(Presence::class);
+    }
+
+    public function leaveTransactions(): HasMany
+    {
+        return $this->hasMany(LeaveTransaction::class);
     }
 }

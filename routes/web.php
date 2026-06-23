@@ -11,6 +11,8 @@ use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\LeaveController;
+use App\Http\Controllers\HolidayController;
 use Illuminate\Support\Facades\Route;
 
 // Public
@@ -26,7 +28,7 @@ Route::middleware('throttle:30,1')->group(function () {
 });
 
 // Auth
-Route::middleware('guest')->group(function () {
+Route::middleware(['guest', 'throttle:5,1'])->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
 });
@@ -45,6 +47,16 @@ Route::middleware(['auth', 'role:admin,rh,cabinet_admin'])->group(function () {
     Route::get('/agents/{agent}', [AgentController::class, 'show'])->name('agents.show');
 
     Route::get('/presences', [PresenceController::class, 'index'])->name('presences.index');
+
+    // Gestion des congés (admin, rh, cabinet_admin)
+    Route::get('/conges', [LeaveController::class, 'index'])->name('leaves.index');
+    Route::get('/conges/create', [LeaveController::class, 'create'])->name('leaves.create');
+    Route::post('/conges', [LeaveController::class, 'store'])->name('leaves.store');
+    Route::get('/conges/{leave}', [LeaveController::class, 'show'])->name('leaves.show');
+    Route::put('/conges/{leave}', [LeaveController::class, 'update'])->name('leaves.update');
+    Route::delete('/conges/{leave}', [LeaveController::class, 'destroy'])->name('leaves.destroy');
+    Route::post('/conges/{leave}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
+    Route::post('/conges/{leave}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
 
     Route::get('/rapports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/rapports/csv', [ReportController::class, 'exportCsv'])->name('reports.csv');
@@ -72,4 +84,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/utilisateurs', [UserController::class, 'store'])->name('users.store');
     Route::delete('/utilisateurs/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::get('/logs', [LogController::class, 'index'])->name('logs.index');
+    // Gestion des jours fériés (admin)
+    Route::get('/jours-feries', [HolidayController::class, 'index'])->name('holidays.index');
+    Route::get('/jours-feries/create', [HolidayController::class, 'create'])->name('holidays.create');
+    Route::post('/jours-feries', [HolidayController::class, 'store'])->name('holidays.store');
+    Route::delete('/jours-feries/{holiday}', [HolidayController::class, 'destroy'])->name('holidays.destroy');
 });

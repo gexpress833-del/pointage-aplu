@@ -1,58 +1,186 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Pointage APLU - Système de Gestion de Présence
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Système de pointage avec reconnaissance faciale pour l'Assemblée Provinciale du Lualaba.
 
-## About Laravel
+## Installation
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Prérequis
+- PHP >= 8.3
+- Composer
+- Node.js & NPM
+- SQLite (par défaut) ou MySQL/PostgreSQL
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Étapes d'installation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+1. **Cloner le repository**
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <repository-url>
+cd pointage-aplu
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+2. **Installer les dépendances**
+```bash
+composer install
+npm install
+```
 
-## Contributing
+3. **Configuration de l'environnement**
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. **Configurer la base de données**
+Par défaut, le projet utilise SQLite. Pour MySQL, modifiez le fichier `.env` :
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=pointage_aplu
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+```
 
-## Code of Conduct
+5. **Exécuter les migrations**
+```bash
+php artisan migrate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+6. **Compiler les assets**
+```bash
+npm run build
+```
 
-## Security Vulnerabilities
+7. **Démarrer le serveur**
+```bash
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+L'application sera accessible sur `http://localhost:8000`
+
+## Structure des Rôles
+
+Le système utilise trois rôles principaux pour gérer les permissions :
+
+### 1. Admin (Administrateur Principal)
+- Accès complet à toutes les fonctionnalités
+- Gestion des utilisateurs et des paramètres système
+- Vue globale sur tous les agents (cabinets + administratif)
+- Gestion des jours fériés
+- Accès aux logs d'activité
+
+### 2. RH (Ressources Humaines)
+- Gestion des agents administratifs uniquement (sans cabinet)
+- Consultation des présences et rapports pour le personnel administratif
+- Création et gestion des congés
+- Accès limité aux données des cabinets
+
+### 3. Cabinet Admin (Administrateur de Cabinet)
+- Gestion des agents d'un cabinet spécifique
+- Configuration du nom de l'Honorable titulaire du cabinet
+- Consultation des présences et rapports pour son cabinet
+- Création et gestion des congés pour son cabinet
+
+## Configuration des Horaires par Cabinet
+
+Le système permet de configurer des horaires spécifiques pour chaque cabinet :
+
+### Horaires Globaux (par défaut)
+- Heure d'arrivée : 08:00
+- Heure limite (sans retard) : 09:00
+- Heure de sortie : 17:00
+
+### Horaires par Cabinet
+Les horaires spécifiques peuvent être configurés pour chaque cabinet :
+- Cabinet de l'Hon. Président
+- Cabinet de l'Hon. Vice-Président
+- Cabinet de l'Hon. Rapporteur
+- Cabinet de l'Hon. Rapporteur Adjoint
+- Cabinet de l'Hon. Questeur
+
+Pour configurer les horaires :
+1. Connectez-vous en tant qu'admin
+2. Allez dans `/parametres`
+3. Modifiez les champs `heure_arrivee_[cabinet]` pour chaque cabinet
+
+## Utilisation du Système de Pointage
+
+### Page de Pointage (Kiosque)
+La page de pointage `/pointage` est accessible publiquement pour les agents :
+- Utilise la reconnaissance faciale pour identifier les agents
+- Enregistre automatiquement les arrivées et départs
+- Affiche les statistiques de présence de la semaine
+- Protégée par rate limiting pour éviter les abus
+
+### Gestion des Agents
+- **Création** : Ajouter un agent avec photo et descripteur facial
+- **Modification** : Mettre à jour les informations et le visage
+- **Suppression** : Supprimer un agent et ses données associées
+- **Recherche** : Filtrer par nom, matricule, fonction, division, bureau
+
+### Gestion des Congés
+- **Demande** : Créer une demande de congé avec dates et motif
+- **Validation** : Approuver ou rejeter les demandes
+- **Solde** : Suivi automatique du solde de congés annuels
+- **Types** : Annuel, Maladie, Maternité (configurable)
+
+### Rapports
+- **Export CSV** : Exporter les données de présence
+- **Export PDF** : Générer des rapports officiels avec visa
+- **Périodes** : Jour, semaine, mois, année
+- **Filtres** : Par agent, par période
+
+## Tests
+
+Pour exécuter les tests :
+```bash
+php artisan test
+```
+
+Les tests couvrent :
+- Authentification et autorisation
+- Gestion des agents et permissions par rôle
+- Système de pointage
+- Gestion des congés
+
+## Développement
+
+### Commandes utiles
+```bash
+# Lancer le serveur de développement
+php artisan serve
+
+# Lancer les workers de queue
+php artisan queue:listen
+
+# Voir les logs en temps réel
+php artisan pail
+
+# Nettoyer le cache
+php artisan cache:clear
+php artisan config:clear
+php artisan route:clear
+```
+
+### Structure du projet
+- `app/Http/Controllers/` : Contrôleurs de l'application
+- `app/Models/` : Modèles Eloquent
+- `database/migrations/` : Migrations de base de données
+- `resources/views/` : Vues Blade
+- `routes/web.php` : Routes web
+
+## Sécurité
+
+- Authentification par session
+- Protection CSRF activée
+- Rate limiting sur les endpoints publics
+- Validation des données biométriques
+- Logs d'activité pour audit
+
+## Support
+
+Pour toute question ou problème, contactez l'équipe technique de l'Assemblée Provinciale du Lualaba.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Ce projet est propriété de l'Assemblée Provinciale du Lualaba.

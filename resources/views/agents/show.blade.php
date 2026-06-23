@@ -10,6 +10,10 @@
         @if(auth()->user()->isAdmin())
             <a href="{{ route('agents.edit', $agent) }}" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold">Modifier</a>
         @endif
+
+        @if(auth()->user()->isAdmin() || auth()->user()->isRh() || auth()->user()->isCabinetAdmin())
+            <a href="{{ route('leaves.create', ['agent_id' => $agent->id]) }}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Demander un congé</a>
+        @endif
         @endauth
     </div>
 </div>
@@ -26,6 +30,11 @@
         @endif
         <h2 class="text-xl font-bold dark:text-slate-100">{{ $agent->nom_complet }}</h2>
         <p class="text-slate-500 font-mono text-sm dark:text-slate-400">{{ $agent->matricule }}</p>
+
+        <div class="mt-3">
+            <span class="text-sm text-slate-500">Solde congés annuels</span>
+            <div class="text-lg font-semibold">{{ $agent->annual_leave_balance ?? 'N/A' }} jours</div>
+        </div>
 
         <dl class="mt-4 space-y-2 text-sm">
             <div class="flex justify-between border-b border-slate-100 pb-2 dark:border-slate-700">

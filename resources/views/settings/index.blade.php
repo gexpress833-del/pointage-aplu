@@ -71,9 +71,36 @@
 
     <div class="border-t border-slate-200 dark:border-slate-700 pt-5 flex items-center justify-between">
         <div class="text-xs text-slate-500 dark:text-slate-400">Les changements sont effectifs immédiatement.</div>
-        <button class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm">
+        <button class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white font-semibold shadow-sm transition-colors">
             Enregistrer les paramètres
         </button>
+    </div>
+    
+    <div class="border-t border-slate-200 dark:border-slate-700 pt-5">
+        <h2 class="font-semibold text-slate-800 dark:text-slate-100 mb-3">Gestion des congés</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-semibold mb-1 text-slate-700 dark:text-slate-200">Types de congés (séparés par des virgules)</label>
+                <input name="leave_types" value="{{ old('leave_types', $settings['leave_types'] ?? '') }}" class="{{ $inputBase }}">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ex: Annuel,Maladie,Maternité</p>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1 text-slate-700 dark:text-slate-200">Jours / an par défaut</label>
+                <input type="number" name="max_days_per_year" value="{{ old('max_days_per_year', $settings['max_days_per_year'] ?? '20') }}" class="{{ $inputBase }}">
+            </div>
+            <div class="md:col-span-2">
+                <label class="inline-flex items-center">
+                    <input type="checkbox" name="auto_approve_leaves" value="1" {{ old('auto_approve_leaves', $settings['auto_approve_leaves'] ?? '0') === '1' ? 'checked' : '' }}> 
+                    <span class="ml-2">Approuver automatiquement les demandes de congé</span>
+                </label>
+            </div>
+            <div class="md:col-span-2">
+                <label class="inline-flex items-center">
+                    <input type="checkbox" name="mark_holidays_as_ferie" value="1" {{ old('mark_holidays_as_ferie', $settings['mark_holidays_as_ferie'] ?? '1') === '1' ? 'checked' : '' }}> 
+                    <span class="ml-2">Marquer les pointages pendant les jours fériés comme <strong>ferie</strong></span>
+                </label>
+            </div>
+        </div>
     </div>
 </form>
 @endsection
